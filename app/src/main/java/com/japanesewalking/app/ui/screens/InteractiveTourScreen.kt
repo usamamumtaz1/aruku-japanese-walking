@@ -65,6 +65,14 @@ private val TOUR_STEPS = listOf(
         scientificBenefit = "Zero friction between you and your daily health goal — no navigation or menu digging needed.",
         icon = Icons.Default.Widgets,
         accentColor = Color(0xFFD97706)
+    ),
+    TourStep(
+        title = "Wear OS Smartwatch Companion",
+        subtitle = "Live Intervals on Your Wrist",
+        description = "Starting a walk automatically wakes up your Galaxy Watch or Wear OS companion app with real-time interval timers and wrist haptics.",
+        scientificBenefit = "Stay in your target intensity zone effortlessly without pulling out your phone — double buzz for brisk, gentle pulse for recovery.",
+        icon = Icons.Default.Watch,
+        accentColor = Color(0xFF2563EB)
     )
 )
 

@@ -148,7 +148,8 @@ fun AppNavigationHost(viewModel: WorkoutViewModel) {
                 onStartWorkoutClick = { navController.navigate(Screen.WorkoutSetup.route) },
                 onEducationClick = { navController.navigate(Screen.TechniqueEducation.route) },
                 onHistoryClick = { navController.navigate(Screen.History.route) },
-                onSettingsClick = { navController.navigate(Screen.Settings.route) }
+                onSettingsClick = { navController.navigate(Screen.Settings.route) },
+                onTourClick = { navController.navigate(Screen.InteractiveTour.route) }
             )
         }
 

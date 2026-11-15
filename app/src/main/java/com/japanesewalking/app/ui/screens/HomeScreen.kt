@@ -42,7 +42,8 @@ fun HomeScreen(
     onStartWorkoutClick: () -> Unit,
     onEducationClick: () -> Unit,
     onHistoryClick: () -> Unit,
-    onSettingsClick: () -> Unit
+    onSettingsClick: () -> Unit,
+    onTourClick: () -> Unit = {}
 ) {
     val totalCount by viewModel.totalWorkoutsCount.collectAsState()
     val totalSec by viewModel.totalDurationSeconds.collectAsState()
@@ -77,6 +78,9 @@ fun HomeScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = onTourClick) {
+                        Icon(Icons.Default.AutoStories, contentDescription = "How It Works Guide")
+                    }
                     IconButton(onClick = onEducationClick) {
                         Icon(Icons.Default.School, contentDescription = "Learn Technique")
                     }
@@ -108,6 +112,52 @@ fun HomeScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = FontWeight.SemiBold
             )
+
+            // Quick Visual Guide Banner
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onTourClick)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            Icons.Default.AutoStories,
+                            contentDescription = null,
+                            tint = ForestGreen,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Column {
+                            Text(
+                                "New to Japanese Walking?",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                "View the 1-minute visual guide & method",
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    Icon(
+                        Icons.Default.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
 
             // Hero Expressive Card: 30-min Standard Workout
             FrostedGlassCard(

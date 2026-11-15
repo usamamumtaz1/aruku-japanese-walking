@@ -397,9 +397,9 @@ fun SettingsScreen(
                 }
             }
 
-            // Support & Feedback
+            // Community, Sharing & Reviews
             Text(
-                "Support & Developer",
+                "Community & Feedback",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground
@@ -410,17 +410,18 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    // Share App
                     Button(
                         onClick = {
-                            val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
-                                data = Uri.parse("mailto:epicappsdev@gmail.com")
-                                putExtra(Intent.EXTRA_SUBJECT, "Japanese Walking Feedback (v1.0.0)")
+                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_SUBJECT, "Aruku: Japanese Interval Walking")
+                                putExtra(
+                                    Intent.EXTRA_TEXT,
+                                    "I'm using Aruku for Japanese Interval Walking (IWT)! Alternate 3 minutes brisk with 3 minutes slow walking to boost cardio endurance, burn visceral fat, and build strength: https://play.google.com/store/apps/details?id=${context.packageName}"
+                                )
                             }
-                            try {
-                                context.startActivity(emailIntent)
-                            } catch (e: Exception) {
-                                Toast.makeText(context, "No email app found. Reach us at epicappsdev@gmail.com", Toast.LENGTH_LONG).show()
-                            }
+                            context.startActivity(Intent.createChooser(shareIntent, "Share Aruku with friends"))
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = ForestGreen),
                         modifier = Modifier.fillMaxWidth(),
@@ -430,11 +431,12 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Icon(Icons.Default.Email, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Text("Send Feedback & Feature Request", fontWeight = FontWeight.Bold)
+                            Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Text("Share App with Friends", fontWeight = FontWeight.Bold)
                         }
                     }
 
+                    // Rate App on Google Play
                     OutlinedButton(
                         onClick = {
                             try {
@@ -456,7 +458,35 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(Icons.Default.Star, contentDescription = null, tint = Color(0xFFF59E0B), modifier = Modifier.size(18.dp))
-                            Text("Rate Japanese Walking on Google Play", fontWeight = FontWeight.SemiBold)
+                            Text("Rate Aruku on Google Play", fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+
+                    // Direct Developer Feedback
+                    OutlinedButton(
+                        onClick = {
+                            val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
+                                data = Uri.parse("mailto:epicappsdev@gmail.com")
+                                putExtra(Intent.EXTRA_SUBJECT, "Aruku Japanese Walking Feedback")
+                            }
+                            try {
+                                context.startActivity(emailIntent)
+                            } catch (e: Exception) {
+                                Toast.makeText(context, "No email app found. Reach us at epicappsdev@gmail.com", Toast.LENGTH_LONG).show()
+                            }
+                        },
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(Icons.Default.Email, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Text("Send Feedback & Feature Request", fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }

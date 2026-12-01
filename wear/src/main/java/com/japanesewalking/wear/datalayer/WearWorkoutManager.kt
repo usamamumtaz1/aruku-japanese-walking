@@ -44,21 +44,28 @@ object WearWorkoutManager {
         // 2. Trigger double-pulse vibration on wrist
         triggerWristHaptics(context, isFast = true)
 
-        // 3. Command phone to start
+        // 3. Publish Wear OS Ongoing Activity (watch face indicator + recent apps chip)
+        WearOngoingActivityHelper.update(context, initialState)
+
+        // 4. Command phone to start
         WearCommandSender.sendCommand(context, "START")
 
-        // 4. Start standalone local ticker
+        // 5. Start standalone local ticker
         startLocalTicker(context)
     }
 
     fun pauseWorkout(context: Context) {
         timerJob?.cancel()
-        _workoutState.value = _workoutState.value.copy(status = "PAUSED")
+        val pausedState = _workoutState.value.copy(status = "PAUSED")
+        _workoutState.value = pausedState
+        WearOngoingActivityHelper.update(context, pausedState)
         WearCommandSender.sendCommand(context, "PAUSE")
     }
 
     fun resumeWorkout(context: Context) {
-        _workoutState.value = _workoutState.value.copy(status = "RUNNING")
+        val resumedState = _workoutState.value.copy(status = "RUNNING")
+        _workoutState.value = resumedState
+        WearOngoingActivityHelper.update(context, resumedState)
         WearCommandSender.sendCommand(context, "RESUME")
         startLocalTicker(context)
     }
@@ -71,14 +78,16 @@ object WearWorkoutManager {
         val nextType = if (isNowFast) "FAST" else "NORMAL"
         val newSets = if (isNowFast) curr.completedSets + 1 else curr.completedSets
 
-        _workoutState.value = curr.copy(
+        val skippedState = curr.copy(
             intervalType = nextType,
             remainingSeconds = 180,
             intervalTotalSeconds = 180,
             completedSets = newSets,
             speedKmh = if (isNowFast) 6.0 else 4.0
         )
+        _workoutState.value = skippedState
 
+        WearOngoingActivityHelper.update(context, skippedState)
         triggerWristHaptics(context, isFast = isNowFast)
         WearCommandSender.sendCommand(context, "SKIP")
     }
@@ -86,12 +95,7 @@ object WearWorkoutManager {
     fun stopWorkout(context: Context) {
         timerJob?.cancel()
         _workoutState.value = WearWorkoutState(status = "IDLE")
-        try {
-            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
-            nm.cancel(1001)
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed cancelling workout notification", e)
-        }
+        WearOngoingActivityHelper.dismiss(context)
         WearCommandSender.sendCommand(context, "STOP")
     }
 
@@ -104,6 +108,17 @@ object WearWorkoutManager {
         }
 
         _workoutState.value = phoneState
+
+        if (phoneState.status == "RUNNING" || phoneState.status == "PAUSED") {
+            if (oldState.status != phoneState.status ||
+                oldState.intervalType != phoneState.intervalType ||
+                phoneState.totalElapsedSeconds % 5 == 0
+            ) {
+                WearOngoingActivityHelper.update(context, phoneState)
+            }
+        } else {
+            WearOngoingActivityHelper.dismiss(context)
+        }
 
         // Keep local ticker synchronized if phone is active
         if (phoneState.status == "RUNNING" && timerJob?.isActive != true) {
@@ -132,7 +147,7 @@ object WearWorkoutManager {
                     val nextType = if (isNextFast) "FAST" else "NORMAL"
                     val newCompletedSets = if (isNextFast) curr.completedSets + 1 else curr.completedSets
 
-                    _workoutState.value = curr.copy(
+                    val nextState = curr.copy(
                         intervalType = nextType,
                         remainingSeconds = 180,
                         intervalTotalSeconds = 180,
@@ -141,13 +156,19 @@ object WearWorkoutManager {
                         distanceMeters = newDistance,
                         speedKmh = if (isNextFast) 6.0 else 4.0
                     )
+                    _workoutState.value = nextState
                     triggerWristHaptics(context, isFast = isNextFast)
+                    WearOngoingActivityHelper.update(context, nextState)
                 } else {
-                    _workoutState.value = curr.copy(
+                    val updatedState = curr.copy(
                         remainingSeconds = newRemaining,
                         totalElapsedSeconds = newTotal,
                         distanceMeters = newDistance
                     )
+                    _workoutState.value = updatedState
+                    if (newTotal % 5 == 0) {
+                        WearOngoingActivityHelper.update(context, updatedState)
+                    }
                 }
             }
         }

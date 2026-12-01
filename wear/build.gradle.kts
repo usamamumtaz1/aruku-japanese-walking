@@ -12,8 +12,8 @@ android {
         applicationId = "com.japanesewalking.app"
         minSdk = 28
         targetSdk = 36
-        versionCode = 17
-        versionName = "1.0.8"
+        versionCode = 18
+        versionName = "1.0.9"
     }
 
     signingConfigs {
@@ -60,6 +60,7 @@ dependencies {
 
     // Wear OS UI & Compose
     implementation(libs.androidx.wear)
+    implementation(libs.androidx.wear.ongoing)
     implementation(libs.androidx.wear.compose.material)
     implementation(libs.androidx.wear.compose.foundation)
     implementation(libs.androidx.wear.compose.navigation)

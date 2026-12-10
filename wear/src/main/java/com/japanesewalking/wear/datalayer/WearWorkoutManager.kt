@@ -112,7 +112,7 @@ object WearWorkoutManager {
         if (phoneState.status == "RUNNING" || phoneState.status == "PAUSED") {
             if (oldState.status != phoneState.status ||
                 oldState.intervalType != phoneState.intervalType ||
-                phoneState.totalElapsedSeconds % 5 == 0
+                phoneState.totalElapsedSeconds % 15 == 0
             ) {
                 WearOngoingActivityHelper.update(context, phoneState)
             }
@@ -166,7 +166,7 @@ object WearWorkoutManager {
                         distanceMeters = newDistance
                     )
                     _workoutState.value = updatedState
-                    if (newTotal % 5 == 0) {
+                    if (newTotal % 15 == 0) {
                         WearOngoingActivityHelper.update(context, updatedState)
                     }
                 }

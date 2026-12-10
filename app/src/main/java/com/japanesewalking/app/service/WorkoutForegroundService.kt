@@ -196,7 +196,7 @@ class WorkoutForegroundService : Service() {
         startForegroundWithNotification()
 
         try {
-            WearableSyncManager.broadcastState(this, _state.value)
+            WearableSyncManager.broadcastState(this, _state.value, force = true)
         } catch (e: Exception) {
             Log.e("WorkoutService", "Failed to broadcast initial state to watch", e)
         }
@@ -605,6 +605,12 @@ class WorkoutForegroundService : Service() {
 
         val s = _state.value
         _state.value = s.copy(status = SessionStatus.COMPLETED)
+
+        try {
+            WearableSyncManager.broadcastState(this, _state.value, force = true)
+        } catch (e: Exception) {
+            Log.e("WorkoutService", "Failed to broadcast stop state to watch", e)
+        }
 
         speakAnnouncement("Workout complete! Great job completing your Japanese walking session.")
 

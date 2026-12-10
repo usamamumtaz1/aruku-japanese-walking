@@ -68,9 +68,11 @@ class WearDataListenerService : WearableListenerService() {
     }
 
     private fun handleStateUpdate(newState: WearWorkoutState) {
+        val previousStatus = WearWorkoutManager.workoutState.value.status
         WearWorkoutManager.onPhoneStateReceived(this, newState)
 
-        if (newState.status == "RUNNING") {
+        // Only auto-launch the watch UI once when a new workout starts from IDLE/COMPLETED
+        if (newState.status == "RUNNING" && (previousStatus == "IDLE" || previousStatus == "COMPLETED")) {
             autoLaunchWatchUI()
         }
     }
